@@ -47,7 +47,7 @@
     {% endif %}
 
     {# ===== Open Graph / Facebook ===== #}
-    <meta property="og:type" content="{% if page %}article{% else %}website{% endif %}">
+    <meta property="og:type" content="{% if page and page?.date %}article{% else %}website{% endif %}">
     {% if current_url is defined %}
     <meta property="og:url" content="{{ current_url | safe }}">
     {% endif %}
@@ -58,9 +58,9 @@
     {% else %}
     <meta property="og:title" content="{{ config.title }}">
     {% endif %}
-    {% if page?.description is defined %}
+    {% if page?.description is defined and page?.description %}
     <meta property="og:description" content="{{ page?.description }}">
-    {% elif section?.description is defined %}
+    {% elif section?.description is defined and section?.description %}
     <meta property="og:description" content="{{ section?.description }}">
     {% else %}
     <meta property="og:description" content="{{ config.description }}">
@@ -75,7 +75,7 @@
     <meta property="og:locale" content="{{ lang | default(value='en') | replace(from='-', to='_') }}">
 
     {# Article-specific OG tags #}
-    {% if page %}
+    {% if page and page?.date %}
     {% if page?.date is defined and page?.date %}
     <meta property="article:published_time" content="{{ page?.date | date(format='%Y-%m-%dT%H:%M:%S') }}">
     {% endif %}
@@ -101,9 +101,9 @@
     {% else %}
     <meta name="twitter:title" content="{{ config.title }}">
     {% endif %}
-    {% if page?.description is defined %}
+    {% if page?.description is defined and page?.description %}
     <meta name="twitter:description" content="{{ page?.description }}">
-    {% elif section?.description is defined %}
+    {% elif section?.description is defined and section?.description %}
     <meta name="twitter:description" content="{{ section?.description }}">
     {% else %}
     <meta name="twitter:description" content="{{ config.description }}">
@@ -128,29 +128,15 @@
                 "name": "{{ config.title }}",
                 "description": "{{ config.description }}",
                 "publisher": {
-                    "@id": "https://zentinelproxy.io/#organization"
+                    "@id": "{{ config.base_url | safe }}#publisher"
                 },
-                "inLanguage": "{{ lang | default(value='en') }}",
-                "potentialAction": {
-                    "@type": "SearchAction",
-                    "target": {
-                        "@type": "EntryPoint",
-                        "urlTemplate": "{{ config.base_url | safe }}?q={search_term_string}"
-                    },
-                    "query-input": "required name=search_term_string"
-                }
+                "inLanguage": "{{ lang | default(value='en') }}"
             },
             {
-                "@type": "Organization",
-                "@id": "https://zentinelproxy.io/#organization",
-                "name": "{{ config.extra.author?.name | default(value='raskell.io') }}",
-                "url": "https://zentinelproxy.io",
-                "logo": {
-                    "@type": "ImageObject",
-                    "url": "https://zentinelproxy.io/img/og-image.png",
-                    "width": 1200,
-                    "height": 630
-                }
+                "@type": "{{ config.extra.publisher_type | default(value='Person') }}",
+                "@id": "{{ config.base_url | safe }}#publisher",
+                "name": "{{ config.extra.author?.name | default(value=config.title) }}",
+                "url": "{{ config.base_url | safe }}"
             },
             {
                 "@type": "WebPage",
@@ -160,16 +146,15 @@
                 "isPartOf": {
                     "@id": "{{ config.base_url | safe }}#website"
                 },
-                "description": "{% if page?.description is defined %}{{ page?.description }}{% elif section?.description is defined %}{{ section?.description }}{% else %}{{ config.description }}{% endif %}",
-                "inLanguage": "{{ lang | default(value='en') }}"
-                {% if page?.date is defined and page?.date %},
+                "description": "{% if page?.description is defined and page?.description %}{{ page?.description }}{% elif section?.description is defined and section?.description %}{{ section?.description }}{% else %}{{ config.description }}{% endif %}","inLanguage": "{{ lang | default(value='en') }}"
+{% if page?.date is defined and page?.date %},
                 "datePublished": "{{ page?.date | date(format='%Y-%m-%d') }}"
                 {% endif %}
                 {% if page?.updated is defined and page?.updated %},
                 "dateModified": "{{ page?.updated | date(format='%Y-%m-%d') }}"
                 {% endif %}
             }
-            {% if page %}
+            {% if page and page?.date %}
             ,{
                 "@type": "Article",
                 "@id": "{{ current_url | safe }}#article",
@@ -187,10 +172,10 @@
                 "dateModified": "{{ page?.updated | date(format='%Y-%m-%dT%H:%M:%S') }}",
                 {% endif %}
                 "author": {
-                    "@id": "https://zentinelproxy.io/#organization"
+                    "@id": "{{ config.base_url | safe }}#publisher"
                 },
                 "publisher": {
-                    "@id": "https://zentinelproxy.io/#organization"
+                    "@id": "{{ config.base_url | safe }}#publisher"
                 },
                 {% if page?.taxonomies?.tags is defined %}
                 "keywords": "{{ page?.taxonomies?.tags | join(sep=', ') }}",
